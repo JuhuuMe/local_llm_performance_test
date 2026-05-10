@@ -1,0 +1,55 @@
+name: LocalLLMBench
+options:
+  bundleIdPrefix: dev.localllmbench
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+packages:
+  mlx-swift-lm:
+    url: https://github.com/ml-explore/mlx-swift-lm
+    branch: main
+  mlx-swift:
+    url: https://github.com/ml-explore/mlx-swift
+    branch: main
+
+targets:
+  LocalLLMBench:
+    type: application
+    platform: iOS
+    sources:
+      - LocalLLMBench
+    info:
+      path: LocalLLMBench/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Local LLM Bench
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiresFullScreen: false
+    entitlements:
+      path: LocalLLMBench/Resources/LocalLLMBench.entitlements
+      properties:
+        com.apple.developer.kernel.increased-memory-limit: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.localllmbench.app
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+    dependencies:
+      - package: mlx-swift-lm
+        product: MLXLLM
+      - package: mlx-swift-lm
+        product: MLXLMCommon
+      - package: mlx-swift-lm
+        product: MLXHuggingFace
+      - package: mlx-swift
+        product: MLX
