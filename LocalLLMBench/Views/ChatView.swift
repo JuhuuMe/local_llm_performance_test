@@ -7,6 +7,7 @@ struct ChatView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 modelPicker
+                thinkingToggle
                 Divider()
                 messageList
                 inputBar
@@ -39,6 +40,27 @@ struct ChatView: View {
         .padding(.horizontal)
         .padding(.vertical, 8)
         .disabled(vm.isGenerating)
+    }
+
+    private var thinkingToggle: some View {
+        let supported = BackendRegistry.shared.backend(for: vm.selectedModel).supportsThinkingToggle
+        return Toggle(isOn: $vm.thinkingEnabled) {
+            HStack(spacing: 4) {
+                Image(systemName: "brain")
+                Text("Thinking mode")
+                if !supported {
+                    Text("(Qwen only)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .font(.subheadline)
+        }
+        .toggleStyle(.switch)
+        .padding(.horizontal)
+        .padding(.bottom, 6)
+        .disabled(vm.isGenerating || !supported)
+        .opacity(supported ? 1 : 0.55)
     }
 
     private var messageList: some View {

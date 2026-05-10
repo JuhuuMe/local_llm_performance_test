@@ -45,7 +45,8 @@ final class BackendRegistry: ObservableObject {
         self.qwen = MLXBackend(
             id: .qwen35_2b,
             displayName: ModelID.qwen35_2b.displayName,
-            huggingFaceID: "mlx-community/Qwen3.5-2B-4bit"
+            huggingFaceID: "mlx-community/Qwen3.5-2B-4bit",
+            supportsThinkingToggle: true
         )
         self.gemma = MLXBackend(
             id: .gemma4_e2b,

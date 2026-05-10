@@ -24,6 +24,10 @@ protocol LLMBackend: AnyObject, Sendable {
     var displayName: String { get }
     var status: BackendStatus { get async }
 
+    /// Whether this backend honors a user-controlled thinking toggle.
+    /// `false` → the toggle is a no-op for this model.
+    var supportsThinkingToggle: Bool { get }
+
     func load() async throws
     func unload() async
 
@@ -33,6 +37,7 @@ protocol LLMBackend: AnyObject, Sendable {
         prompt: String,
         systemPrompt: String?,
         maxTokens: Int,
+        thinkingEnabled: Bool,
         onDelta: @MainActor @escaping (String) -> Void
     ) async throws -> GenerationStats
 }

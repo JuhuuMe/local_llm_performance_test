@@ -39,6 +39,19 @@ struct TestView: View {
                 ), in: 64...1024, step: 32)
                 .disabled(vm.isRunning)
             }
+
+            Toggle(isOn: $vm.thinkingEnabled) {
+                HStack(spacing: 4) {
+                    Image(systemName: "brain")
+                    Text("Thinking mode")
+                    Text("(Qwen only)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                .font(.subheadline)
+            }
+            .toggleStyle(.switch)
+            .disabled(vm.isRunning)
         }
     }
 

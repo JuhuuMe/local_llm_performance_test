@@ -12,6 +12,8 @@ Two tabs:
 - **Chat** — pick a model, talk to it. Per-message TTFT and tokens/sec footers.
 - **Test** — one prompt → fan-out across all 3 models → speed metrics + a 1-5 star self-rating per output.
 
+A **Thinking-mode** toggle is available on both tabs. It only takes effect on Qwen 3.5 — the soft-switch `/no_think` (off) or `/think` (on) is appended to the user message, which the Qwen3.5 chat template recognizes. Qwen 3.5 small models default to *non-thinking*; flipping the toggle on emits a `<think>...</think>` reasoning block before the final answer (and counts those tokens in tokens/sec, which is what you want when comparing modes). Apple FM and Gemma 4 ignore the toggle.
+
 ## Requirements
 
 - Xcode 26+ (iOS 26 SDK)

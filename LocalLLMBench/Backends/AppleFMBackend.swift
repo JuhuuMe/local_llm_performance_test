@@ -13,6 +13,7 @@ import FoundationModels
 actor AppleFMBackend: LLMBackend {
     let id: ModelID = .appleFM
     let displayName: String = ModelID.appleFM.displayName
+    nonisolated let supportsThinkingToggle: Bool = false
 
     private var _status: BackendStatus = .unloaded
     var status: BackendStatus { _status }
@@ -42,8 +43,11 @@ actor AppleFMBackend: LLMBackend {
         prompt: String,
         systemPrompt: String?,
         maxTokens: Int,
+        thinkingEnabled: Bool,
         onDelta: @MainActor @escaping (String) -> Void
     ) async throws -> GenerationStats {
+        // Apple FM does not expose a thinking-mode toggle.
+        _ = thinkingEnabled
         #if canImport(FoundationModels)
         if case .unloaded = _status { try await load() }
 

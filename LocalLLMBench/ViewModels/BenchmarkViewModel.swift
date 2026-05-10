@@ -16,6 +16,7 @@ struct BenchmarkRun: Identifiable, Equatable {
 final class BenchmarkViewModel: ObservableObject {
     @Published var prompt: String = "Explain quantum entanglement to a curious 12-year-old in 4 short paragraphs."
     @Published var maxTokens: Int = 256
+    @Published var thinkingEnabled: Bool = false
     @Published var runs: [BenchmarkRun] = []
     @Published var isRunning: Bool = false
 
@@ -69,7 +70,8 @@ final class BenchmarkViewModel: ObservableObject {
             let stats = try await backend.generate(
                 prompt: prompt,
                 systemPrompt: nil,
-                maxTokens: maxTokens
+                maxTokens: maxTokens,
+                thinkingEnabled: thinkingEnabled
             ) { [weak self] delta in
                 guard let self else { return }
                 if idx < self.runs.count {

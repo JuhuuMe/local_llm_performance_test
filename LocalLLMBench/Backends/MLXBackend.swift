@@ -8,6 +8,7 @@ import MLXHuggingFace
 actor MLXBackend: LLMBackend {
     let id: ModelID
     let displayName: String
+    nonisolated let supportsThinkingToggle: Bool
 
     private let huggingFaceID: String
     private let extraEOSTokens: [String]
@@ -20,12 +21,14 @@ actor MLXBackend: LLMBackend {
         id: ModelID,
         displayName: String,
         huggingFaceID: String,
-        extraEOSTokens: [String] = []
+        extraEOSTokens: [String] = [],
+        supportsThinkingToggle: Bool = false
     ) {
         self.id = id
         self.displayName = displayName
         self.huggingFaceID = huggingFaceID
         self.extraEOSTokens = extraEOSTokens
+        self.supportsThinkingToggle = supportsThinkingToggle
     }
 
     func load() async throws {
@@ -75,16 +78,24 @@ actor MLXBackend: LLMBackend {
         prompt: String,
         systemPrompt: String?,
         maxTokens: Int,
+        thinkingEnabled: Bool,
         onDelta: @MainActor @escaping (String) -> Void
     ) async throws -> GenerationStats {
         if container == nil { try await load() }
         guard let container else { throw MLXBackendError.notLoaded }
 
+        // Qwen3.5 hybrid models accept /think and /no_think directives appended
+        // to the latest user message. Other models receive the prompt as-is.
+        let finalPrompt: String = {
+            guard supportsThinkingToggle else { return prompt }
+            return prompt + (thinkingEnabled ? " /think" : " /no_think")
+        }()
+
         var chat: [Chat.Message] = []
         if let systemPrompt, !systemPrompt.isEmpty {
             chat.append(.system(systemPrompt))
         }
-        chat.append(.user(prompt))
+        chat.append(.user(finalPrompt))
 
         let userInput = UserInput(chat: chat)
         let input = try await container.prepare(input: userInput)

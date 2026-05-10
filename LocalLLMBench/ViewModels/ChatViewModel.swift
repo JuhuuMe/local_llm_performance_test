@@ -14,6 +14,7 @@ final class ChatViewModel: ObservableObject {
     @Published var messages: [ChatMessage] = []
     @Published var input: String = ""
     @Published var selectedModel: ModelID = .appleFM
+    @Published var thinkingEnabled: Bool = false
     @Published var isGenerating: Bool = false
     @Published var loadStatus: String = ""
     @Published var errorMessage: String?
@@ -35,6 +36,7 @@ final class ChatViewModel: ObservableObject {
 
         let backend = registry.backend(for: selectedModel)
         let modelID = selectedModel
+        let thinking = thinkingEnabled
 
         task = Task { [weak self] in
             guard let self else { return }
@@ -46,7 +48,8 @@ final class ChatViewModel: ObservableObject {
                 let stats = try await backend.generate(
                     prompt: prompt,
                     systemPrompt: nil,
-                    maxTokens: 512
+                    maxTokens: 512,
+                    thinkingEnabled: thinking
                 ) { [weak self] delta in
                     guard let self else { return }
                     if assistantIndex < self.messages.count {
